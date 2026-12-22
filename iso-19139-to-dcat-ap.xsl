@@ -342,6 +342,7 @@
 
   <xsl:param name="opcb" select="concat($op,'corporate-body/')"/>
   <xsl:param name="opcountry" select="concat($op,'country/')"/>
+  <xsl:param name="opdst" select="concat($op,'dataset-status/')"/>
   <xsl:param name="opfq" select="concat($op,'frequency/')"/>
   <xsl:param name="opft" select="concat($op,'file-type/')"/>
   <xsl:param name="oplang" select="concat($op,'language/')"/>
@@ -1271,6 +1272,8 @@
       <xsl:for-each select="gmd:identificationInfo/*/gmd:resourceMaintenance">
         <xsl:apply-templates select="gmd:MD_MaintenanceInformation/gmd:maintenanceAndUpdateFrequency/gmd:MD_MaintenanceFrequencyCode"/>
       </xsl:for-each>
+<!-- Status -->
+      <xsl:apply-templates select="gmd:identificationInfo/*/gmd:status/gmd:MD_ProgressCode"/>
 <!-- Topic category -->
       <xsl:if test="$profile = $extended">
         <xsl:apply-templates select="gmd:identificationInfo/*/gmd:topicCategory">
@@ -4050,6 +4053,40 @@
       <dct:accrualPeriodicity>
         <dct:Frequency rdf:about="{$FrequencyCodeURI}"/>
       </dct:accrualPeriodicity>
+    </xsl:if>
+  </xsl:template>
+
+<!-- Status -->
+
+  <xsl:template name="ResourceStatus" match="gmd:identificationInfo/*/gmd:status/gmd:MD_ProgressCode">
+<!-- The following param maps the status codes used in ISO 19139 metadata (MD_ProgressCode) to the corresponding ones of the Publications Office's "dataset-status" authority table (when available). -->
+    <xsl:param name="StatusURI">
+      <xsl:choose>
+        <xsl:when test="@codeListValue = 'completed'">
+          <xsl:value-of select="'COMPLETED'"/>
+        </xsl:when>
+        <xsl:when test="@codeListValue = 'historicalArchive'">
+          <xsl:value-of select="'ARCHIVE'"/>
+        </xsl:when>
+        <xsl:when test="@codeListValue = 'obsolete'">
+          <xsl:value-of select="'DEPRECATED'"/>
+        </xsl:when>
+        <xsl:when test="@codeListValue = 'onGoing'">
+          <xsl:value-of select="'ONGOING'"/>
+        </xsl:when>
+        <xsl:when test="@codeListValue = 'planned'">
+          <xsl:value-of select="'PLANNED'"/>
+        </xsl:when>
+        <xsl:when test="@codeListValue = 'required'">
+          <xsl:value-of select="'REQUIRED'"/>
+        </xsl:when>
+        <xsl:when test="@codeListValue = 'underDevelopment'">
+          <xsl:value-of select="'DEVELOP'"/>
+        </xsl:when>
+      </xsl:choose>
+    </xsl:param>
+    <xsl:if test="normalize-space($StatusURI) != ''">
+      <adms:status rdf:resource="{$opdst}{$StatusURI}"/>
     </xsl:if>
   </xsl:template>
 
